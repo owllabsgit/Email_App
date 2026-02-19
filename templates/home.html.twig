@@ -1,0 +1,225 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+{% include 'base.html.twig' %}
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; }
+
+.container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+/* Hero */
+.hero { text-align: center; padding: 40px 20px 30px; }
+.hero h1 { font-size: 32px; font-weight: 800; color: #111; margin-bottom: 10px; }
+.hero p { font-size: 16px; color: #6b7280; }
+
+/* Alertes */
+.alerts-section { margin-bottom: 30px; }
+.alerts-grid { display: grid; gap: 15px; }
+.alert-card { background: white; border-radius: 12px; padding: 20px; display: flex; gap: 15px; align-items: flex-start; border-left: 5px solid #ef4444; box-shadow: 0 2px 8px rgba(239,68,68,.15); }
+.alert-card.warning { border-color: #f59e0b; box-shadow: 0 2px 8px rgba(245,158,11,.15); }
+.alert-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; background: #fef2f2; }
+.alert-card.warning .alert-icon { background: #fffbeb; }
+.alert-content { flex: 1; min-width: 0; }
+.alert-title { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 4px; }
+.alert-desc { font-size: 14px; color: #6b7280; line-height: 1.5; }
+.alert-actions { display: flex; gap: 8px; margin-top: 12px; }
+.btn-alert { padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-alert.primary { background: #ef4444; color: white; }
+.btn-alert.primary:hover { background: #dc2626; }
+.btn-alert.secondary { background: #f3f4f6; color: #374151; }
+.btn-alert.secondary:hover { background: #e5e7eb; }
+
+/* Stats rapides */
+.quick-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+.stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.stat-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.stat-label { font-size: 13px; color: #6b7280; text-transform: uppercase; font-weight: 600; }
+.stat-icon { font-size: 28px; }
+.stat-value { font-size: 36px; font-weight: 900; color: #111; line-height: 1; }
+.stat-change { font-size: 12px; margin-top: 8px; font-weight: 600; }
+.stat-change.up { color: #10b981; }
+.stat-change.down { color: #ef4444; }
+
+/* Historique */
+.history-section { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.history-title { font-size: 18px; font-weight: 700; color: #111; }
+.history-filters { display: flex; gap: 8px; }
+.filter-btn { padding: 6px 14px; border: 1px solid #e5e7eb; background: white; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; color: #6b7280; }
+.filter-btn.active { background: #667eea; color: white; border-color: #667eea; }
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-item { display: flex; gap: 15px; padding: 15px; border-radius: 8px; background: #f9fafb; align-items: center; }
+.history-date { font-size: 12px; color: #9ca3af; min-width: 120px; }
+.history-campaign { flex: 1; min-width: 0; }
+.history-campaign-name { font-size: 14px; font-weight: 700; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-campaign-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.history-status { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-sent { background: #d1fae5; color: #065f46; }
+.status-pending { background: #dbeafe; color: #1e40af; }
+.status-scheduled { background: #fef3c7; color: #92400e; }
+
+.empty { text-align: center; padding: 60px 20px; color: #9ca3af; }
+.empty-icon { font-size: 64px; margin-bottom: 15px; }
+
+/* CTA rapides */
+.quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 30px; }
+.action-card { background: linear-gradient(135deg, var(--c1), var(--c2)); color: white; border-radius: 12px; padding: 25px; text-decoration: none; transition: all .2s; display: block; }
+.action-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+.action-card.orange { --c1: #f59e0b; --c2: #f97316; }
+.action-card.blue   { --c1: #3b82f6; --c2: #2563eb; }
+.action-card.purple { --c1: #8b5cf6; --c2: #7c3aed; }
+.action-icon { font-size: 36px; margin-bottom: 12px; }
+.action-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.action-desc { font-size: 13px; opacity: .9; }
+</style>
+
+<div class="container">
+    <div class="hero">
+        <h1>Tableau de bord</h1>
+        <p>Vue d'ensemble de vos campagnes email</p>
+    </div>
+
+    <!-- Alertes de sécurité -->
+    {% if alerts|length > 0 %}
+    <div class="alerts-section">
+        <div class="alerts-grid">
+            {% for alert in alerts %}
+            <div class="alert-card {{ alert.level }}">
+                <div class="alert-icon">{{ alert.icon }}</div>
+                <div class="alert-content">
+                    <div class="alert-title">{{ alert.title }}</div>
+                    <div class="alert-desc">{{ alert.description }}</div>
+                    <div class="alert-actions">
+                        <a href="{{ alert.actionUrl }}" class="btn-alert primary">{{ alert.actionText }}</a>
+                        <button class="btn-alert secondary" onclick="dismissAlert({{ alert.id }})">Ignorer</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Stats rapides -->
+    <div class="quick-stats">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-label">Envoyés aujourd'hui</div>
+                <div class="stat-icon">📧</div>
+            </div>
+            <div class="stat-value">{{ stats.sentToday }}</div>
+            <div class="stat-change {{ stats.sentTodayChange >= 0 ? 'up' : 'down' }}">
+                {{ stats.sentTodayChange >= 0 ? '↗' : '↘' }} {{ stats.sentTodayChange|abs }}% vs hier
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-label">En attente</div>
+                <div class="stat-icon">🕐</div>
+            </div>
+            <div class="stat-value">{{ stats.pending }}</div>
+            <div class="stat-change">Planifiés prochainement</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-label">Taux de succès</div>
+                <div class="stat-icon">✅</div>
+            </div>
+            <div class="stat-value">{{ stats.successRate }}%</div>
+            <div class="stat-change {{ stats.successRateChange >= 0 ? 'up' : 'down' }}">
+                {{ stats.successRateChange >= 0 ? '↗' : '↘' }} {{ stats.successRateChange|abs }}% ce mois
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-label">Score réputation</div>
+                <div class="stat-icon">⭐</div>
+            </div>
+            <div class="stat-value">{{ stats.reputationScore }}</div>
+            <div class="stat-change {{ stats.reputationScore >= 80 ? 'up' : 'down' }}">
+                {{ stats.reputationScore >= 80 ? 'Excellent' : (stats.reputationScore >= 60 ? 'Moyen' : 'Faible') }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Historique 7 derniers jours -->
+    <div class="history-section">
+        <div class="history-header">
+            <div class="history-title">📅 Activité des 7 derniers jours</div>
+            <div class="history-filters">
+                <button class="filter-btn active" onclick="filterHistory('all')">Tout</button>
+                <button class="filter-btn" onclick="filterHistory('sent')">Envoyés</button>
+                <button class="filter-btn" onclick="filterHistory('pending')">En attente</button>
+            </div>
+        </div>
+
+        {% if history|length > 0 %}
+        <div class="history-list">
+            {% for item in history %}
+            <div class="history-item" data-status="{{ item.status }}">
+                <div class="history-date">{{ item.date|date('d/m/Y H:i') }}</div>
+                <div class="history-campaign">
+                    <div class="history-campaign-name">{{ item.subject }}</div>
+                    <div class="history-campaign-meta">{{ item.recipient }} • De: {{ item.sender }}</div>
+                </div>
+                <div class="history-status status-{{ item.status }}">
+                    {{ item.status == 'sent' ? '✅ Envoyé' : (item.status == 'pending' ? '🕐 En attente' : '📅 Planifié') }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <div class="empty-icon">📭</div>
+            <p>Aucune activité récente</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="quick-actions">
+        <a href="{{ path('app_workloads') }}" class="action-card orange">
+            <div class="action-icon">📝</div>
+            <div class="action-title">Nouvelle campagne</div>
+            <div class="action-desc">Créer et configurer une nouvelle campagne email</div>
+        </a>
+
+        <a href="{{ path('app_suivi') }}" class="action-card blue">
+            <div class="action-icon">📊</div>
+            <div class="action-title">Voir le calendrier</div>
+            <div class="action-desc">Consulter tous les envois planifiés</div>
+        </a>
+
+        <a href="{{ path('app_reputation') }}" class="action-card purple">
+            <div class="action-icon">⭐</div>
+            <div class="action-title">Vérifier réputation</div>
+            <div class="action-desc">Analyser le score et les métriques</div>
+        </a>
+    </div>
+</div>
+
+<script>
+function filterHistory(status) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    document.querySelectorAll('.history-item').forEach(item => {
+        if (status === 'all' || item.dataset.status === status) {
+            item.style.display = 'flex';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+function dismissAlert(id) {
+    event.target.closest('.alert-card').remove();
+    // TODO: Enregistrer en session ou BDD que l'alerte est ignorée
+}
+</script>
+{% endblock %}

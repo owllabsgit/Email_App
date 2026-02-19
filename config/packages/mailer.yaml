@@ -1,0 +1,11 @@
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        envelope:
+            sender: '%env(MAILER_FROM)%'
+
+when@dev:
+    framework:
+        mailer:
+            headers:
+                X-Mailer-Debug: 'true'

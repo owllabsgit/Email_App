@@ -1,0 +1,79 @@
+<style>
+.top-nav { background: white; border-bottom: 2px solid #e5e7eb; padding: 15px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 20px; text-decoration: none; border-radius: 12px; transition: all .2s; background: white; border: 2px solid transparent; min-width: 85px; }
+.nav-item:hover { background: #f9fafb; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+.nav-item.active { background: var(--bg); border-color: var(--border); }
+
+.nav-icon-wrap { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--icon-bg); box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+.nav-item.active .nav-icon-wrap { box-shadow: 0 4px 12px var(--shadow); }
+.nav-icon { font-size: 26px; }
+
+.nav-text { font-size: 12px; font-weight: 600; color: #374151; text-align: center; line-height: 1.2; }
+.nav-item.active .nav-text { color: var(--text); font-weight: 700; }
+
+.nav-item.disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+/* Couleurs par section */
+.nav-workloads { --icon-bg: linear-gradient(135deg, #fb923c, #f97316); --bg: #fff7ed; --border: #fb923c; --text: #ea580c; --shadow: rgba(251,146,60,.3); }
+.nav-ciblage { --icon-bg: linear-gradient(135deg, #60a5fa, #3b82f6); --bg: #eff6ff; --border: #60a5fa; --text: #2563eb; --shadow: rgba(96,165,250,.3); }
+.nav-suivi { --icon-bg: linear-gradient(135deg, #f472b6, #ec4899); --bg: #fdf2f8; --border: #f472b6; --text: #db2777; --shadow: rgba(244,114,182,.3); }
+.nav-monitoring { --icon-bg: linear-gradient(135deg, #34d399, #10b981); --bg: #f0fdf4; --border: #34d399; --text: #059669; --shadow: rgba(52,211,153,.3); }
+.nav-reputation { --icon-bg: linear-gradient(135deg, #fbbf24, #f59e0b); --bg: #fffbeb; --border: #fbbf24; --text: #d97706; --shadow: rgba(251,191,36,.3); }
+.nav-config { --icon-bg: linear-gradient(135deg, #a78bfa, #8b5cf6); --bg: #f5f3ff; --border: #a78bfa; --text: #7c3aed; --shadow: rgba(167,139,250,.3); }
+
+@media(max-width: 768px) {
+    .nav-container { gap: 5px; }
+    .nav-item { min-width: 70px; padding: 10px 12px; }
+    .nav-icon-wrap { width: 42px; height: 42px; }
+    .nav-icon { font-size: 22px; }
+    .nav-text { font-size: 10px; }
+}
+</style>
+
+<div class="top-nav">
+    <div class="nav-container">
+        <a href="{{ path('app_workloads') }}" class="nav-item nav-workloads {{ app.request.get('_route') == 'app_workloads' ? 'active' : '' }}">
+            <div class="nav-icon-wrap">
+                <div class="nav-icon">📝</div>
+            </div>
+            <div class="nav-text">Workloads</div>
+        </a>
+
+        <a href="{{ path('app_ciblage') }}" class="nav-item nav-ciblage {{ app.request.get('_route') == 'app_ciblage' ? 'active' : '' }}">
+            <div class="nav-icon-wrap">
+                <div class="nav-icon">🎯</div>
+            </div>
+            <div class="nav-text">Ciblage</div>
+        </a>
+
+        <a href="{{ path('app_suivi') }}" class="nav-item nav-suivi {{ app.request.get('_route') == 'app_suivi' ? 'active' : '' }}">
+            <div class="nav-icon-wrap">
+                <div class="nav-icon">📊</div>
+            </div>
+            <div class="nav-text">Suivi</div>
+        </a>
+
+        <a href="{{ path('app_monitoring') }}" class="nav-item nav-monitoring disabled">
+            <div class="nav-icon-wrap">
+                <div class="nav-icon">📈</div>
+            </div>
+            <div class="nav-text">Monitoring</div>
+        </a>
+
+        <a href="{{ path('app_reputation') }}" class="nav-item nav-reputation {{ app.request.get('_route') == 'app_reputation' ? 'active' : '' }}">
+            <div class="nav-icon-wrap">
+                <div class="nav-icon">⭐</div>
+            </div>
+            <div class="nav-text">Réputation</div>
+        </a>
+
+        <a href="{{ path('app_settings') }}" class="nav-item nav-config disabled">
+            <div class="nav-icon-wrap">
+                <div class="nav-icon">⚙️</div>
+            </div>
+            <div class="nav-text">Configuration</div>
+        </a>
+    </div>
+</div>

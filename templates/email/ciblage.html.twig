@@ -1,0 +1,267 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+{% include 'email/_nav.html.twig' %}
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+/* Message */
+.alert { padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; font-weight: 500; }
+.alert-success { background: #d1fae5; color: #065f46; border: 2px solid #10b981; }
+.alert-error { background: #fee2e2; color: #991b1b; border: 2px solid #ef4444; }
+
+/* Card */
+.card { background: white; border-radius: 16px; padding: 30px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.card-title { font-size: 18px; font-weight: 700; color: #111; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.card-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 20px; }
+
+/* Fichier HTML (lecture seule) */
+.html-display { padding: 15px; background: #f9fafb; border-radius: 10px; border: 2px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+.html-name { font-weight: 700; color: #111; font-size: 15px; }
+.btn-change { padding: 6px 14px; background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; }
+
+/* Form */
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 8px; }
+.form-input { width: 100%; padding: 12px 15px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: all .2s; }
+.form-input:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+.form-select { width: 100%; padding: 12px 15px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; background: white; cursor: pointer; }
+.form-hint { font-size: 12px; color: #6b7280; margin-top: 6px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+/* Liste contacts */
+.contacts-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.choice-card { border: 2px solid #e5e7eb; border-radius: 12px; padding: 20px; cursor: pointer; transition: all .2s; text-align: center; }
+.choice-card:hover { border-color: #3b82f6; background: #eff6ff; }
+.choice-card.active { border-color: #3b82f6; background: #eff6ff; box-shadow: 0 4px 12px rgba(59,130,246,.2); }
+.choice-icon { font-size: 40px; margin-bottom: 10px; }
+.choice-title { font-weight: 700; font-size: 15px; color: #111; margin-bottom: 5px; }
+.choice-desc { font-size: 13px; color: #6b7280; }
+
+.hidden { display: none; }
+
+/* Preview tableau */
+.preview-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+.preview-table th { background: #3b82f6; color: white; padding: 10px; text-align: left; font-weight: 600; }
+.preview-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+.preview-table input { width: 80px; padding: 5px; border: 1px solid #d1d5db; border-radius: 4px; text-align: center; }
+
+/* Bouton envoi */
+.btn-send { width: 100%; padding: 16px; background: linear-gradient(135deg,#10b981,#059669); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(16,185,129,.3); transition: all .2s; }
+.btn-send:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16,185,129,.4); }
+.btn-send:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+@media(max-width:600px) { .form-grid, .contacts-choice { grid-template-columns: 1fr; } }
+</style>
+
+<div class="container">
+    {% if message %}
+    <div class="alert alert-{{ messageType }}">{{ message }}</div>
+    {% endif %}
+
+    <!-- Fichier HTML sélectionné -->
+    <div class="card">
+        <div class="card-title">📄 Fichier HTML sélectionné</div>
+        {% if htmlFile %}
+        <div class="html-display">
+            <div>
+                <div class="html-name">✅ {{ htmlFile.filename }}</div>
+                <div class="form-hint">{{ (htmlFile.fileSize / 1024)|round(1) }} Ko</div>
+            </div>
+            <a href="{{ path('app_workloads') }}" class="btn-change">🔄 Changer</a>
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:30px; background:#fef3c7; border-radius:10px;">
+            ⚠️ Aucun fichier HTML sélectionné. 
+            <a href="{{ path('app_workloads') }}" style="color:#f59e0b; font-weight:bold; text-decoration:underline;">Retour aux fichiers</a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if htmlFile %}
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="send">
+        <input type="hidden" name="html_file_id" value="{{ htmlFile.id }}">
+
+        <!-- Choix type de liste -->
+        <div class="card">
+            <div class="card-title">👥 Destinataires</div>
+            <div class="card-subtitle">Choisissez comment définir vos destinataires</div>
+
+            <div class="contacts-choice">
+                <div class="choice-card" onclick="selectChoice('single')" id="choiceSingle">
+                    <div class="choice-icon">📧</div>
+                    <div class="choice-title">Email unique</div>
+                    <div class="choice-desc">Un seul destinataire</div>
+                </div>
+                <div class="choice-card" onclick="selectChoice('list')" id="choiceList">
+                    <div class="choice-icon">📊</div>
+                    <div class="choice-title">Fichier Excel</div>
+                    <div class="choice-desc">Liste de contacts</div>
+                </div>
+            </div>
+
+            <!-- Email unique -->
+            <div class="form-group hidden" id="singleEmail" style="margin-top:20px;">
+                <label class="form-label">Adresse email du destinataire</label>
+                <input type="email" name="recipient_email" class="form-input" placeholder="destinataire@example.com">
+            </div>
+
+            <!-- Upload Excel -->
+            <div class="form-group hidden" id="listUpload" style="margin-top:20px;">
+                <label class="form-label">Fichier Excel (Colonne 1: Email | Colonne 2: Nom)</label>
+                <input type="file" name="contacts_file" class="form-input" accept=".xlsx,.xls" id="contactsFile">
+                <div class="form-hint">💡 Format attendu : email dans la colonne A, nom dans la colonne B</div>
+
+                <!-- Preview dynamique -->
+                <div id="previewSection" style="display:none;">
+                    <table class="preview-table">
+                        <thead>
+                            <tr>
+                                <th>Domaine</th>
+                                <th style="text-align:center;">Total</th>
+                                <th style="text-align:center;">Max à envoyer</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewBody"></tbody>
+                        <tfoot>
+                            <tr style="font-weight:bold; background:#f9fafb;">
+                                <td>TOTAL</td>
+                                <td style="text-align:center;" id="totalCount">0</td>
+                                <td style="text-align:center;" id="totalMax">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration -->
+        <div class="card">
+            <div class="card-title">⚙️ Configuration de l'envoi</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Expéditeur</label>
+                    <select name="sender" class="form-select" required>
+                        <option value="">Choisissez un email</option>
+                        <option value="louay.owllabs@gmail.com">Louay - Gmail Principal</option>
+                        <option value="contact@example.com">Contact Entreprise</option>
+                        <option value="support@example.com">Support Client</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Sujet de l'email</label>
+                    <input type="text" name="subject" class="form-input" placeholder="Ex: Newsletter Janvier 2026" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Date d'envoi (laisser vide = envoi immédiat)</label>
+                <input type="datetime-local" name="send_at" class="form-input">
+                <div class="form-hint">💡 L'email sera planifié et envoyé automatiquement à la date choisie</div>
+            </div>
+
+            <button type="submit" class="btn-send">🚀 Lancer l'envoi</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const familyMap = {
+    'gmail.com':'GMAIL','googlemail.com':'GMAIL',
+    'orange.fr':'ORANGE','wanadoo.fr':'ORANGE',
+    'outlook.com':'MICROSOFT','outlook.fr':'MICROSOFT',
+    'hotmail.com':'MICROSOFT','hotmail.fr':'MICROSOFT',
+    'live.com':'MICROSOFT','live.fr':'MICROSOFT',
+    'free.fr':'FREE','sfr.fr':'SFR','neuf.fr':'SFR',
+    'laposte.net':'LAPOSTE','yahoo.com':'YAHOO','yahoo.fr':'YAHOO',
+    'aol.com':'AOL','aol.fr':'AOL'
+};
+
+function getFamily(email) {
+    const domain = email.split('@')[1]?.toLowerCase();
+    return familyMap[domain] || (domain ? domain.toUpperCase() : '?');
+}
+
+function validateEmail(e) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim());
+}
+
+function selectChoice(type) {
+    document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('singleEmail').classList.add('hidden');
+    document.getElementById('listUpload').classList.add('hidden');
+
+    if (type === 'single') {
+        document.getElementById('choiceSingle').classList.add('active');
+        document.getElementById('singleEmail').classList.remove('hidden');
+    } else {
+        document.getElementById('choiceList').classList.add('active');
+        document.getElementById('listUpload').classList.remove('hidden');
+    }
+}
+
+// Preview Excel
+const contactsFile = document.getElementById('contactsFile');
+if (contactsFile) {
+    contactsFile.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) { document.getElementById('previewSection').style.display = 'none'; return; }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1});
+                const stats = {};
+                
+                for (let i = 1; i < rows.length; i++) {
+                    const email = String(rows[i][0] || '').trim();
+                    if (!validateEmail(email)) continue;
+                    const f = getFamily(email);
+                    stats[f] = (stats[f] || 0) + 1;
+                }
+                
+                const sorted = Object.entries(stats).sort((a,b) => b[1]-a[1]);
+                let totalCount = 0, totalMax = 0, html = '';
+                
+                sorted.forEach(([family, count]) => {
+                    totalCount += count; totalMax += count;
+                    html += `<tr>
+                        <td><strong>${family}</strong></td>
+                        <td style="text-align:center">${count}</td>
+                        <td style="text-align:center">
+                            <input type="number" name="max_per_domain[${family.toLowerCase()}]"
+                                   value="${count}" min="0" max="${count}" oninput="updateTotal()">
+                        </td>
+                    </tr>`;
+                });
+                
+                document.getElementById('previewBody').innerHTML = html;
+                document.getElementById('totalCount').textContent = totalCount;
+                document.getElementById('totalMax').textContent = totalMax;
+                document.getElementById('previewSection').style.display = 'block';
+            } catch(err) { 
+                alert('Erreur lors de la lecture du fichier Excel : ' + err.message); 
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    });
+}
+
+function updateTotal() {
+    let total = 0;
+    document.querySelectorAll('#previewBody input[type=number]').forEach(i => total += parseInt(i.value)||0);
+    document.getElementById('totalMax').textContent = total;
+}
+</script>
+{% endblock %}

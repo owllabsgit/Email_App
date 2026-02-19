@@ -1,0 +1,211 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+{% include 'email/_nav.html.twig' %}
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+/* Upload card */
+.upload-card { background: white; border-radius: 16px; padding: 30px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.card-title { font-size: 20px; font-weight: 700; color: #111; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+.upload-zone { border: 3px dashed #d1d5db; border-radius: 12px; padding: 50px 30px; text-align: center; cursor: pointer; transition: all .3s; background: #fafafa; }
+.upload-zone:hover { border-color: #f59e0b; background: #fffbeb; transform: scale(1.01); }
+.upload-zone.dragover { border-color: #f97316; background: #ffedd5; border-style: solid; }
+.upload-icon { font-size: 56px; margin-bottom: 15px; }
+.upload-text { font-size: 15px; color: #374151; margin-bottom: 6px; }
+.upload-text strong { color: #f59e0b; }
+.upload-hint { font-size: 13px; color: #9ca3af; }
+input[type=file] { display: none; }
+
+/* Bibliothèque */
+.library-card { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.library-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.library-count { font-size: 13px; color: #6b7280; background: #f3f4f6; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+
+.files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+.file-card { background: white; border: 2px solid #e5e7eb; border-radius: 12px; overflow: hidden; transition: all .2s; }
+.file-card:hover { border-color: #f59e0b; box-shadow: 0 6px 20px rgba(0,0,0,.1); transform: translateY(-3px); }
+.file-preview { height: 160px; background: #f9fafb; position: relative; overflow: hidden; border-bottom: 2px solid #e5e7eb; cursor: pointer; }
+.file-preview iframe { width: 200%; height: 200%; border: none; pointer-events: none; transform: scale(0.5); transform-origin: top left; }
+.file-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.5)); display: flex; align-items: flex-end; justify-content: center; padding: 12px; opacity: 0; transition: opacity .2s; }
+.file-card:hover .file-overlay { opacity: 1; }
+.btn-preview-inline { background: white; color: #f59e0b; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; border: none; cursor: pointer; }
+
+.file-info { padding: 15px; }
+.file-name { font-weight: 700; font-size: 14px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+.file-meta { font-size: 12px; color: #6b7280; display: flex; justify-content: space-between; margin-bottom: 12px; }
+.file-actions { display: flex; gap: 8px; }
+.btn-use { flex: 1; padding: 10px; background: linear-gradient(135deg,#f59e0b,#f97316); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all .2s; }
+.btn-use:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245,158,11,.3); }
+.btn-delete { padding: 10px 14px; background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+.btn-delete:hover { background: #fecaca; }
+
+.empty { text-align: center; padding: 60px 20px; color: #9ca3af; }
+.empty-icon { font-size: 64px; margin-bottom: 15px; }
+
+/* Modal preview */
+.modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.75); z-index: 2000; align-items: center; justify-content: center; }
+.modal.open { display: flex; }
+.modal-content { background: white; border-radius: 16px; width: 90%; max-width: 1000px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; }
+.modal-header { padding: 20px 25px; background: #f9fafb; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e5e7eb; }
+.modal-title { font-weight: 700; font-size: 16px; color: #111; }
+.modal-close { background: none; border: none; font-size: 28px; cursor: pointer; color: #6b7280; line-height: 1; }
+.modal-close:hover { color: #111; }
+.modal-body { flex: 1; overflow-y: auto; padding: 0; }
+.modal-body iframe { width: 100%; height: 700px; border: none; }
+
+/* Alert duplicate */
+.alert-duplicate { background: #fef3c7; border: 2px solid #fbbf24; border-radius: 12px; padding: 15px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; }
+.alert-duplicate-icon { font-size: 32px; flex-shrink: 0; }
+.alert-duplicate-text { flex: 1; }
+.alert-duplicate-title { font-weight: 700; color: #92400e; margin-bottom: 4px; }
+.alert-duplicate-desc { font-size: 14px; color: #78350f; }
+.alert-duplicate-actions { display: flex; gap: 8px; }
+.btn-alert { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; }
+.btn-alert.replace { background: #f59e0b; color: white; }
+.btn-alert.cancel { background: white; color: #78350f; border: 1px solid #fbbf24; }
+</style>
+
+<div class="container">
+    <!-- Alert si doublon détecté -->
+    {% if duplicate %}
+    <div class="alert-duplicate">
+        <div class="alert-duplicate-icon">⚠️</div>
+        <div class="alert-duplicate-text">
+            <div class="alert-duplicate-title">Fichier existant détecté</div>
+            <div class="alert-duplicate-desc">
+                Un fichier nommé <strong>{{ duplicate.filename }}</strong> existe déjà (uploadé le {{ duplicate.createdAt|date('d/m/Y à H:i') }}).
+            </div>
+        </div>
+        <div class="alert-duplicate-actions">
+            <form method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="replace">
+                <input type="hidden" name="duplicate_id" value="{{ duplicate.id }}">
+                <button type="submit" class="btn-alert replace">Remplacer</button>
+            </form>
+            <form method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="cancel_upload">
+                <button type="submit" class="btn-alert cancel">Annuler</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Upload -->
+    <div class="upload-card">
+        <div class="card-title">
+            <span>📤</span> Uploader un nouveau fichier HTML
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            <input type="hidden" name="action" value="upload">
+            <label for="fileInput" class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">
+                    <strong>Cliquez pour choisir</strong> ou glissez-déposez un fichier
+                </div>
+                <div class="upload-hint">Formats acceptés : .html, .htm (max 5 Mo)</div>
+            </label>
+            <input type="file" name="html_file" id="fileInput" accept=".html,.htm" onchange="this.form.submit()">
+        </form>
+    </div>
+
+    <!-- Bibliothèque -->
+    <div class="library-card">
+        <div class="library-header">
+            <div class="card-title">
+                <span>📚</span> Bibliothèque de fichiers
+            </div>
+            <div class="library-count">{{ files|length }} fichier(s)</div>
+        </div>
+
+        {% if files|length > 0 %}
+        <div class="files-grid">
+            {% for file in files %}
+            <div class="file-card">
+                <div class="file-preview" onclick="showPreview({{ file.id }})">
+                    <iframe srcdoc="{{ file.content|e('html_attr') }}"></iframe>
+                    <div class="file-overlay">
+                        <button class="btn-preview-inline">👁️ Voir en grand</button>
+                    </div>
+                </div>
+                <div class="file-info">
+                    <div class="file-name" title="{{ file.filename }}">{{ file.filename }}</div>
+                    <div class="file-meta">
+                        <span>📅 {{ file.createdAt|date('d/m/Y') }}</span>
+                        <span>💾 {{ (file.fileSize / 1024)|round(1) }} Ko</span>
+                    </div>
+                    <div class="file-actions">
+                        <form method="POST" action="{{ path('app_ciblage') }}" style="flex:1;">
+                            <input type="hidden" name="html_file_id" value="{{ file.id }}">
+                            <button type="submit" class="btn-use">✅ Utiliser ce fichier</button>
+                        </form>
+                        <form method="POST" onsubmit="return confirm('Supprimer définitivement ce fichier ?')">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="file_id" value="{{ file.id }}">
+                            <button type="submit" class="btn-delete">🗑️</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <div class="empty-icon">📭</div>
+            <p>Aucun fichier HTML dans la bibliothèque</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Preview -->
+<div class="modal" id="previewModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title" id="previewTitle">Aperçu</div>
+            <button class="modal-close" onclick="closePreview()">×</button>
+        </div>
+        <div class="modal-body" id="previewBody"></div>
+    </div>
+</div>
+
+<script>
+const files = {{ files|json_encode|raw }};
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+const input = document.getElementById('fileInput');
+
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    input.files = e.dataTransfer.files;
+    document.getElementById('uploadForm').submit();
+});
+
+function showPreview(id) {
+    const file = files.find(f => f.id === id);
+    if (!file) return;
+    document.getElementById('previewTitle').textContent = file.filename;
+    document.getElementById('previewBody').innerHTML = `<iframe srcdoc="${file.content.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}"></iframe>`;
+    document.getElementById('previewModal').classList.add('open');
+}
+
+function closePreview() {
+    document.getElementById('previewModal').classList.remove('open');
+}
+
+// Fermer modal sur clic extérieur
+document.getElementById('previewModal').addEventListener('click', function(e) {
+    if (e.target === this) closePreview();
+});
+</script>
+{% endblock %}

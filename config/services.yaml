@@ -1,0 +1,24 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\DynamicMailerService:
+        arguments:
+            $mailerDsns:
+                louay.owllabs@gmail.com: '%env(MAILER_DSN_LOUAY)%'
+                contact@example.com: '%env(MAILER_DSN_CONTACT)%'
+                support@example.com: '%env(MAILER_DSN_SUPPORT)%'

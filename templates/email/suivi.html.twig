@@ -1,0 +1,58 @@
+{# templates/campaign/tracking.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="container mt-5">
+    <h2 class="mb-4">Suivi des Campagnes</h2>
+
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+        <a href="{{ path('app_campaign_tracking') }}" 
+           class="btn btn-outline-dark {{ not selectedDate ? 'active' }}">
+           Toute la semaine
+        </a>
+        
+        {% for i in 0..6 %}
+            {% set day = startOfWeek|date_modify("+" ~ i ~ " day") %}
+            {% set dayStr = day|date('Y-m-d') %}
+            
+            <a href="{{ path('app_campaign_tracking', {date: dayStr}) }}" 
+               class="btn btn-outline-primary {{ selectedDate == dayStr ? 'active' }}">
+                {{ day|translatedFormat('D d M')|capitalize }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>Envoi prévu</th>
+                    <th>Destinataire</th>
+                    <th>Sujet</th>
+                    <th>État</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campaign in campaigns %}
+                    <tr>
+                        <td>{{ campaign.sendAt|date('d/m H:i') }}</td>
+                        <td>{{ campaign.recipient }}</td>
+                        <td>{{ campaign.subject }}</td>
+                        <td>
+                            {% if campaign.isSent %}
+                                <span class="badge bg-success">Envoyé</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">En attente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">Aucune donnée pour cette période.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
